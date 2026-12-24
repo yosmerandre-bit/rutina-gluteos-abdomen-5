@@ -1,0 +1,382 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2D3142" />
+  <title>Plan Glúteos y Abdomen (5 Días)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            primary: '#2D3142',
+            plum: '#5C4B63',
+            'plum-dark': '#493B4F',
+            softcard: '#ECE9F0',
+            appbg: '#F7F6F9',
+            donebg: '#E2F0E6',
+            donetext: '#1E5B32',
+            skipbg: '#FEE2E2',
+            skiptext: '#991B1B',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F7F6F9;
+      color: #2D3142;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Ocultar barra de scroll en pestañas horizontales manteniendo funcionalidad */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .status-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 14px;
+    }
+    .card-transition {
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-appbg">
+
+  <!-- Cabecera principal -->
+  <header class="bg-primary text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Plan Glúteos y Abdomen
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 font-medium">
+            5 Días · Seguimiento Semanal de Cargas (kg / placas / PC)
+          </p>
+        </div>
+
+        <!-- Botón rápido del temporizador en cabecera -->
+        <button
+          id="toggleTimerBtn"
+          onclick="toggleTimerDrawer()"
+          class="flex items-center gap-1.5 bg-plum hover:bg-plum-dark active:scale-95 text-white text-xs font-semibold px-3 py-2 rounded-xl transition shadow-sm"
+          title="Temporizador de descanso"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5M9 2h6"></path>
+          </svg>
+          <span id="headerTimerLabel">Descanso</span>
+        </button>
+      </div>
+
+      <!-- Barra del Temporizador de Descanso desplegable -->
+      <div id="timerPanel" class="hidden mt-3 bg-white/10 backdrop-blur-sm rounded-xl p-2.5 border border-white/15">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="timerDisplay" class="font-mono text-2xl font-bold tracking-wider text-white min-w-[74px]">01:00</span>
+            <div class="flex gap-1">
+              <button onclick="startPresetTimer(45)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white/15 hover:bg-white/25 transition">45s</button>
+              <button onclick="startPresetTimer(60)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white/15 hover:bg-white/25 transition">60s</button>
+              <button onclick="startPresetTimer(90)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white/15 hover:bg-white/25 transition">90s</button>
+              <button onclick="startPresetTimer(120)" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white/15 hover:bg-white/25 transition">120s</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="pauseTimerBtn" onclick="pauseResumeTimer()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-plum hover:bg-plum-dark transition">Iniciar</button>
+            <button onclick="resetTimer()" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-white/15 hover:bg-white/25 transition">Reiniciar</button>
+          </div>
+        </div>
+        <div id="timerBarWrap" class="w-full h-1.5 bg-white/15 rounded-full mt-2 overflow-hidden">
+          <div id="timerBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación por pestañas -->
+    <nav class="bg-[#232635] border-t border-white/10">
+      <div id="tabsContainer" class="max-w-5xl mx-auto px-2 py-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Pestañas generadas dinámicamente por JS -->
+      </div>
+    </nav>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 pb-20">
+    <div id="appContent">
+      <!-- Renderizado dinámico -->
+    </div>
+  </main>
+
+  <!-- Modal / Toast de notificaciones (sin alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div id="toastInner" class="bg-primary text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-white/10 flex items-center gap-2">
+      <span id="toastText">Guardado</span>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación personalizado -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+      <h3 id="confirmTitle" class="text-base font-bold text-primary">Confirmar acción</h3>
+      <p id="confirmMessage" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Cancelar
+        </button>
+        <button id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-plum hover:bg-plum-dark text-white transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // DATOS DEL PLAN (5 DÍAS)
+    // ==============================
+    const STORAGE_KEY = 'plan_gluteos_abdomen_5_dias_v1';
+
+    const DEFAULT_PLAN = [
+      {
+        id: 'dia1',
+        tabLabel: 'Día 1 · Glúteos A',
+        title: 'DÍA 1 — GLÚTEOS A (Fuerza y empuje)',
+        shortName: 'Día 1 - Glúteos A',
+        focus: 'Fuerza y empuje',
+        duration: '50–60 min',
+        exercises: [
+          { id: 'd1_1', fase: 'Calentamiento', nombre: 'Puente de glúteos (sin peso o banda)', series: '2', reps: '15 reps', descanso: '45 s', nota: 'Apretar fuerte 2 segundos arriba' },
+          { id: 'd1_2', fase: 'Calentamiento', nombre: 'Caminata lateral con banda (Monster walk)', series: '2', reps: '12 por lado', descanso: '45 s', nota: 'Mantener tensión constante' },
+          { id: 'd1_3', fase: 'Principal', nombre: 'Hip Thrust (barra o máquina)', series: '4', reps: '8-12 reps', descanso: '90-120 s', nota: 'Barbilla al pecho, pausa de 1 s arriba' },
+          { id: 'd1_4', fase: 'Principal', nombre: 'Sentadilla Búlgara (mancuernas)', series: '3', reps: '10-12 por pierna', descanso: '90-120 s', nota: 'Inclinar el torso ligeramente hacia adelante' },
+          { id: 'd1_5', fase: 'Principal', nombre: 'Peso Muerto Rumano (barra o mancuernas)', series: '4', reps: '8-10 reps', descanso: '90-120 s', nota: 'Espalda recta, empujar cadera hacia atrás' },
+          { id: 'd1_6', fase: 'Principal', nombre: 'Prensa de piernas (pies altos y separados)', series: '3', reps: '12-15 reps', descanso: '60 s', nota: 'Pies en la parte superior de la plataforma' },
+          { id: 'd1_7', fase: 'Principal', nombre: 'Abducciones en máquina (o polea)', series: '3', reps: '15-20 reps', descanso: '60 s', nota: 'Movimiento controlado, sin dar tirones' }
+        ]
+      },
+      {
+        id: 'dia2',
+        tabLabel: 'Día 2 · Abdomen A',
+        title: 'DÍA 2 — ABDOMEN A (Control y elevaciones)',
+        shortName: 'Día 2 - Abdomen A',
+        focus: 'Control y elevaciones',
+        duration: '15–25 min',
+        exercises: [
+          { id: 'd2_1', fase: 'Calentamiento', nombre: 'Respiración / Vacío abdominal (activación)', series: '2', reps: '30 s', descanso: '30 s', nota: 'Exhala profundo hundiendo el ombligo sin arquear' },
+          { id: 'd2_2', fase: 'Calentamiento', nombre: 'Gato-camello (Cat-Cow) en colchoneta', series: '2', reps: '12 reps', descanso: '30 s', nota: 'Moviliza columna y prepara el core antes de cargar' },
+          { id: 'd2_3', fase: 'Principal', nombre: 'Elevación de rodillas en paralelas o colgado', series: '3', reps: '10-15 reps', descanso: '60 s', nota: 'Control pélvico; evita balanceo con impulso de cadera' },
+          { id: 'd2_4', fase: 'Principal', nombre: 'Crunch en polea alta con cuerda', series: '3', reps: '12-15 reps', descanso: '60 s', nota: 'Carga moderada; flexiona el tronco sin tirar de brazos' },
+          { id: 'd2_5', fase: 'Principal', nombre: 'Elevación de piernas en banca inclinada', series: '3', reps: '10-12 reps', descanso: '60 s', nota: 'Baja lento en 2–3 s controlando la zona lumbar' },
+          { id: 'd2_6', fase: 'Principal', nombre: 'Plancha frontal (con retroversión pélvica)', series: '3', reps: '30-45 s', descanso: '45 s', nota: 'Aprieta abdomen y glúteos sin hundir la cadera' }
+        ]
+      },
+      {
+        id: 'dia3',
+        tabLabel: 'Día 3 · Glúteos B',
+        title: 'DÍA 3 — GLÚTEOS B (Unilateral y estiramiento)',
+        shortName: 'Día 3 - Glúteos B',
+        focus: 'Unilateral y estiramiento',
+        duration: '45–55 min',
+        exercises: [
+          { id: 'd3_1', fase: 'Calentamiento', nombre: 'Patada de glúteo en cuadrupedia (banda)', series: '2', reps: '15 por lado', descanso: '45 s', nota: 'Sin arquear la espalda baja' },
+          { id: 'd3_2', fase: 'Calentamiento', nombre: 'Aperturas de cadera / Clamshell con banda', series: '2', reps: '15 por lado', descanso: '45 s', nota: 'Enfoca en el glúteo medio' },
+          { id: 'd3_3', fase: 'Principal', nombre: 'Zancadas / Desplantes largos (mancuernas)', series: '3', reps: '10-12 por pierna', descanso: '90 s', nota: 'Paso largo, empuja con el talón delantero' },
+          { id: 'd3_4', fase: 'Principal', nombre: 'Peso Muerto a una pierna (mancuerna/polea)', series: '3', reps: '10-12 por pierna', descanso: '60-90 s', nota: 'Control de equilibrio y bisagra de cadera' },
+          { id: 'd3_5', fase: 'Principal', nombre: 'Prensa de piernas (pies altos y separados)', series: '3', reps: '12-15 reps', descanso: '60-90 s', nota: 'Controla la bajada profunda sin despegar la cadera' },
+          { id: 'd3_6', fase: 'Principal', nombre: 'Patada de glúteo en polea baja', series: '3', reps: '12-15 por pierna', descanso: '60 s', nota: 'Torso fijo, extiende hacia atrás sin rotar cadera' },
+          { id: 'd3_7', fase: 'Principal', nombre: 'Abducción en polea baja (de pie)', series: '3', reps: '15 por pierna', descanso: '45-60 s', nota: 'Pausa breve arriba, regresa lento' }
+        ]
+      },
+      {
+        id: 'dia4',
+        tabLabel: 'Día 4 · Abdomen B',
+        title: 'DÍA 4 — ABDOMEN B (Estabilidad y oblicuos)',
+        shortName: 'Día 4 - Abdomen B',
+        focus: 'Estabilidad y oblicuos',
+        duration: '15–25 min',
+        exercises: [
+          { id: 'd4_1', fase: 'Calentamiento', nombre: 'Respiración diafragmática (activación)', series: '2', reps: '30 s', descanso: '30 s', nota: 'Exhala todo el aire activando la faja abdominal' },
+          { id: 'd4_2', fase: 'Calentamiento', nombre: 'Bird-Dog en colchoneta', series: '2', reps: '10 por lado', descanso: '30 s', nota: 'Alarga brazo y pierna opuesta sin mover la cadera' },
+          { id: 'd4_3', fase: 'Principal', nombre: 'Dead bug en colchoneta (opcional disco ligero)', series: '3', reps: '8-12 por lado', descanso: '45-60 s', nota: 'Pega la zona lumbar al suelo; movimiento lento' },
+          { id: 'd4_4', fase: 'Principal', nombre: 'Pallof press en polea', series: '3', reps: '10-15 por lado', descanso: '45-60 s', nota: 'Oblicuos profundos y torso firme sin rotar' },
+          { id: 'd4_5', fase: 'Principal', nombre: 'Plancha lateral con elevación de cadera', series: '3', reps: '10-12 por lado', descanso: '45 s', nota: 'Controla el descenso sin dejar caer la cadera' },
+          { id: 'd4_6', fase: 'Principal', nombre: 'Plancha con toque de hombros', series: '3', reps: '12-16 totales', descanso: '45 s', nota: 'Evita balancear la pelvis al levantar la mano' }
+        ]
+      },
+      {
+        id: 'dia5',
+        tabLabel: 'Día 5 · Glúteos C',
+        title: 'DÍA 5 — GLÚTEOS C (Bombeo y aislamiento)',
+        shortName: 'Día 5 - Glúteos C',
+        focus: 'Bombeo y aislamiento',
+        duration: '45–55 min',
+        exercises: [
+          { id: 'd5_1', fase: 'Calentamiento', nombre: 'Abducciones con banda sentada (rápidas)', series: '2', reps: '20 reps', descanso: '30 s', nota: 'Activar glúteo medio antes de la carga' },
+          { id: 'd5_2', fase: 'Calentamiento', nombre: 'Puente de glúteos a una pierna (sin peso)', series: '2', reps: '10 por pierna', descanso: '45 s', nota: 'Control y contracción arriba' },
+          { id: 'd5_3', fase: 'Principal', nombre: 'Hip Thrust con pausa de 2 s arriba', series: '3', reps: '12-15 reps', descanso: '60-90 s', nota: 'Menor peso que el Día 1, máxima contracción' },
+          { id: 'd5_4', fase: 'Principal', nombre: 'Hiperextensiones en banco 45° (enfoque glúteo)', series: '3', reps: '12-15 reps', descanso: '60 s', nota: 'Espalda alta ligeramente redondeada, empujar con cadera' },
+          { id: 'd5_5', fase: 'Principal', nombre: 'Step-up (subida a cajón) con mancuerna', series: '3', reps: '10-12 por pierna', descanso: '60-90 s', nota: 'No te impulses con la pierna de abajo' },
+          { id: 'd5_6', fase: 'Principal', nombre: 'Abducciones en máquina (o polea)', series: '4', reps: '15-20 reps', descanso: '45-60 s', nota: 'Inclínate levemente hacia adelante para más tensión' },
+          { id: 'd5_7', fase: 'Principal', nombre: 'Puente de rana (Frog pump) con mancuerna', series: '3', reps: '20 reps', descanso: '45 s', nota: 'Plantas juntas, empuje continuo de bombeo final' }
+        ]
+      }
+    ];
+
+    const TIPS_DATA = [
+      {
+        titulo: 'Descanso entre series',
+        icon: '⏱️',
+        desc: 'En ejercicios compuestos pesados (Hip Thrust, Búlgara, Peso Muerto) descansa entre 90 y 120 segundos. En ejercicios de aislamiento y abdomen, mantén descansos de 45 a 60 segundos para sostener la calidad de cada serie.'
+      },
+      {
+        titulo: 'Sobrecarga progresiva',
+        icon: '📈',
+        desc: 'Anota tus cargas en Sem 1 a Sem 4. Cuando logres completar el máximo de repeticiones con buena técnica (dejando ~2 repeticiones en recámara), sube 1 placa o 1–2 kg en la siguiente semana.'
+      },
+      {
+        titulo: 'Frecuencia y recuperación',
+        icon: '💤',
+        desc: 'Los días de abdomen (Días 2 y 4) sirven como puente para dar 48 horas de recuperación real al glúteo entre sesiones. Cuida el sueño (7–8 h) y mantén hidratación y proteína suficiente.'
+      },
+      {
+        titulo: 'Cintura compacta y faja abdominal',
+        icon: '🧘‍♀️',
+        desc: 'Prioriza el control de la respiración (exhalar al esforzarte) y la retroversión pélvica en planchas y elevaciones. Evita cargas extremas en inclinaciones laterales si buscas mantener la cintura visualmente compacta.'
+      },
+      {
+        titulo: 'Técnica y conexión mente-músculo',
+        icon: '🎯',
+        desc: 'En principiantes, la técnica siempre gana al peso. Controla el descenso en 2–3 segundos, haz una pausa breve arriba en empuje de cadera y evita balanceos con la espalda baja.'
+      }
+    ];
+
+    // Estado en memoria
+    let activeTab = 'resumen';
+    let appState = loadState();
+
+    // ==============================
+    // PERSISTENCIA (localStorage)
+    // ==============================
+    function getDefaultState() {
+      const state = {
+        dates: { dia1: '', dia2: '', dia3: '', dia4: '', dia5: '' },
+        records: {} // { [exerciseId]: { sem1:'', sem2:'', sem3:'', sem4:'', estado:'Pendiente' } }
+      };
+      DEFAULT_PLAN.forEach(day => {
+        day.exercises.forEach(ex => {
+          state.records[ex.id] = {
+            sem1: '',
+            sem2: '',
+            sem3: '',
+            sem4: '',
+            estado: 'Pendiente'
+          };
+        });
+      });
+      return state;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          dates: { ...def.dates, ...(parsed.dates || {}) },
+          records: { ...def.records, ...(parsed.records || {}) }
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('No se pudo guardar localmente');
+      }
+    }
+
+    // ==============================
+    // UTILIDADES DE UI
+    // ==============================
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      text.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    let pendingConfirmAction = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmAction = null;
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmAction === 'function') {
+        pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+
+    // ==============================
+    // CÁLCULOS DE PROGRESO
+    // ==============================
+    function getDayStats(day) {
+      const total = day.exercises.length;
+      let done = 0;
+      let skipped = 0;
+      day.exercises.forEach(ex => {
+        const st = appState.records[ex.id]?.estado || 'Pendiente';
+        if (st === 'Hecho') done++;
+        else if (st === 'Saltado') skipped++;
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { total, done, skipped, pct };
+    }
+
+    function getWeeklyStats() {
+      let total = 0;
+      let done = 
